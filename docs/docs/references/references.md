@@ -1,0 +1,98 @@
+# 레퍼런스 분석
+
+- 작성일: 2026.12.02
+- Version: 0.1
+- 상태: 분석 진행 중
+
+## 1. 분석 목적
+
+기존 가상화폐 거래소 및 시장 분석 서비스의 화면 구성, 거래 방식, 시장 지표를 분석하고 모의 거래소에 적용할 기능을 선정한다.
+
+## 2. 참고 서비스
+
+| 서비스         | 참고 대상                     | URL                                                 |
+| -------------- | ----------------------------- | --------------------------------------------------- |
+| Binance        | 선물 거래 구조 및 시장 데이터 | https://www.binance.com/                            |
+| Toobit         | 거래 UI 및 포지션 관리        | https://www.toobit.com/                             |
+| Wedom Bit      | 시장 분석 화면 및 지표 구성   | https://www.wedombit.com/                           |
+| TradingView    | 차트 시각화                   | https://www.tradingview.com/                        |
+| Coinalyze      | 미결제 약정 차트              | https://coinalyze.net/                              |
+| CoinGlass      | 청산 히트맵                   | https://www.coinglass.com/LiquidationHeatMap/BTC    |
+| Alternative.me | 공포·탐욕 지수                | https://alternative.me/crypto/fear-and-greed-index/ |
+
+## 3. 페이지 구성
+
+| 페이지            | 주요 기능                       |
+| ----------------- | ------------------------------- |
+| Page 1. 시장 분석 | 실시간 차트 및 시장 지표        |
+| Page 2. 모의 거래 | 주문, 포지션, 손익 계산 및 청산 |
+| Page 3. 내 자산   | 자산, 거래 내역 및 투자 통계    |
+| 관리자 페이지     | 회원 관리 및 서비스 운영        |
+
+별도의 홍보용 홈페이지는 구현하지 않고 시장 분석 페이지를 메인 화면으로 사용한다.
+
+## 4. 시장 분석 페이지
+
+### 1차 구현 후보
+
+- 실시간 가격
+- 캔들 차트
+- 거래량 (Volume)
+- 미결제 약정 (Open Interest)
+- 펀딩비 (Funding Rate)
+- 롱·숏 비율 (Long/Short Ratio)
+
+### 추가 구현 후보
+
+- 이동평균선 (MA, EMA)
+- RSI
+- MACD
+- 공포·탐욕 지수 (Fear & Greed Index)
+- 김치 프리미엄 (Kimchi Premium)
+- CVD
+- 실제 청산 내역
+
+### 미결제 약정 시각화
+
+- 가격 차트와 OI 차트의 시간축 동기화
+- 캔들 및 선형 차트 전환
+- 시간봉 변경
+- BTC 단위 및 USDT 환산 금액 표시
+- OI 증가량 및 감소량 표시
+
+## 5. 데이터 공급처 후보
+
+| 공급처             | 활용 목적                                  |
+| ------------------ | ------------------------------------------ |
+| Binance API        | 가격, 캔들, 거래량, 펀딩비, OI, 롱·숏 비율 |
+| Coinalyze API      | OI 및 파생상품 시장 데이터                 |
+| Alternative.me API | 공포·탐욕 지수                             |
+| Lightweight Charts | 차트 시각화                                |
+
+## 6. 기술적 제약 및 검토 사항
+
+- 무료 공개 API를 우선적으로 활용한다.
+- Wedom Bit은 화면 구성 및 지표 레퍼런스로만 활용한다.
+- CoinGlass 청산 히트맵은 무료 API 확보 및 데이터 이용 조건의 제약으로 초기 구현 범위에서 제외한다.
+- 초기에는 CoinGlass 외부 링크를 제공하는 방안을 고려한다.
+- API 호출 제한, 데이터 갱신 주기, 데이터 보존 기간 및 재배포 조건을 확인해야 한다.
+- 실제 청산 데이터와 예상 청산 히트맵을 구분한다.
+
+## 7. 공식 기술 문서
+
+- Binance API: https://developers.binance.com/
+- Coinalyze API: https://api.coinalyze.net/v1/doc/
+- Lightweight Charts: https://tradingview.github.io/lightweight-charts/
+
+## 8. 분석 진행 상황
+
+- [x] 참고 서비스 선정
+- [x] 전체 페이지 구성 초안
+- [x] 시장 분석 기능 선정
+- [x] 무료 데이터 공급처 후보 선정
+- [ ] 실제 API 호출 테스트
+- [ ] 시장 분석 화면 세부 설계
+- [ ] 모의 거래 화면 분석
+- [ ] 주문 및 포지션 관리 방식 분석
+- [ ] 자산 관리 화면 분석
+- [ ] 관리자 기능 분석
