@@ -1,15 +1,22 @@
 import java.math.BigDecimal;
 
 public class Wallet {
-    public enum Result {
-        SUCCESS, INVALID_AMOUNT, INSUFFICIENT_BALANCE, INSUFFICIENT_RESERVED_BALANCE
+
+    // 1. 멤버 변수 : 데이터를 저장할 공간
+    private BigDecimal balance;
+    private BigDecimal reservedBalance;
+    private BigDecimal totalRechargeAmount;
+    private int rechargeCount;
+
+    // 2. 생성자 : 객체가 생성될 때 초기값 설정
+    public Wallet(){
+        balance = new BigDecimal("1000");
+        reservedBalance = new BigDecimal("0");
+        totalRechargeAmount = new BigDecimal("0");
+        rechargeCount = 0;
     }
 
-    private BigDecimal balance = new BigDecimal("1000");
-    private BigDecimal reservedBalance = BigDecimal.ZERO;
-    private BigDecimal totalRechargeAmount = BigDecimal.ZERO;
-    private int rechargeCount = 0;
-
+    // 3. Getter
     public BigDecimal getBalance() {
         return balance;
     }
@@ -26,31 +33,49 @@ public class Wallet {
         return rechargeCount;
     }
 
-    // 미체결 진입 주문에 사용할 금액을 가용 잔고에서 확보한다.
-    public Result reserveBalance(BigDecimal amount) {
-        if (amount == null || amount.signum() <= 0) {
-            return Result.INVALID_AMOUNT;
-        }
-        if (balance.compareTo(amount) < 0) {
-            return Result.INSUFFICIENT_BALANCE;
+    // 4. 주문 금액 확보
+    public void reserveBalance(BigDecimal amount) {
+
+        // 1.잔고 부족 검증
+        if (balance.compareTo(amount) < 0){
+            System.out.println("잔고가 부족합니다.");
+            return;
         }
 
+        if (amount.compareTo(BigDecimal.ZERO) <= 0){
+            System.out.println("잘못된 주문 금액입니다.");
+            return;
+        }
+
+        // 2. 가용 잔고에서 주문 금액 빼기
         balance = balance.subtract(amount);
+
+        // 3. 주문 확보 금액에 주문 금액 더하기
         reservedBalance = reservedBalance.add(amount);
-        return Result.SUCCESS;
     }
 
-    // 주문 취소 시 확보했던 금액을 가용 잔고로 되돌린다.
-    public Result releaseBalance(BigDecimal amount) {
-        if (amount == null || amount.signum() <= 0) {
-            return Result.INVALID_AMOUNT;
+    // 5. 주문 금액 반환
+    public void releaseBalance(BigDecimal amount){
+
+        // 1. 반환 금액 유효성 검증
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            System.out.println("잘못된 반환 금액입니다.");
+            return;
         }
+
+        // 2. 반환 가능 금액 검증
         if (reservedBalance.compareTo(amount) < 0) {
-            return Result.INSUFFICIENT_RESERVED_BALANCE;
+            System.out.println("반환 가능 금액을 초과했습니다.");
+            return;
         }
 
+        // 3. 가용 잔고에 반환 금액 더하기
         balance = balance.add(amount);
+
+        // 4. 주문 확보 금액에서 반환 금액 빼기
         reservedBalance = reservedBalance.subtract(amount);
-        return Result.SUCCESS;
     }
+
+
 }
+
