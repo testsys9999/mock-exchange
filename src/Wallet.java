@@ -33,5 +33,49 @@ public class Wallet {
         return rechargeCount;
     }
 
+    // 4. 주문 금액 확보
+    public void reserveBalance(BigDecimal amount) {
+
+        // 1.잔고 부족 검증
+        if (balance.compareTo(amount) < 0){
+            System.out.println("잔고가 부족합니다.");
+            return;
+        }
+
+        if (amount.compareTo(BigDecimal.ZERO) <= 0){
+            System.out.println("잘못된 주문 금액입니다.");
+            return;
+        }
+
+        // 2. 가용 잔고에서 주문 금액 빼기
+        balance = balance.subtract(amount);
+
+        // 3. 주문 확보 금액에 주문 금액 더하기
+        reservedBalance = reservedBalance.add(amount);
+    }
+
+    // 5. 주문 금액 반환
+    public void releaseBalance(BigDecimal amount){
+
+        // 1. 반환 금액 유효성 검증
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            System.out.println("잘못된 반환 금액입니다.");
+            return;
+        }
+
+        // 2. 반환 가능 금액 검증
+        if (reservedBalance.compareTo(amount) < 0) {
+            System.out.println("반환 가능 금액을 초과했습니다.");
+            return;
+        }
+
+        // 3. 가용 잔고에 반환 금액 더하기
+        balance = balance.add(amount);
+
+        // 4. 주문 확보 금액에서 반환 금액 빼기
+        reservedBalance = reservedBalance.subtract(amount);
+    }
+
+
 }
 
