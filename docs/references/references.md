@@ -1,7 +1,7 @@
 # 레퍼런스 분석
 
 - 작성일: 2026.12.02
-- 버전: 0.2
+- 버전: 0.3
 - 수정일: 2026.12.17
 - 상태: 분석 진행 중
 
@@ -15,12 +15,19 @@
 | -------------- | ----------------------------- | --------------------------------------------------- |
 | Binance        | 선물 거래 구조 및 시장 데이터 | https://www.binance.com/                            |
 | Toobit         | 거래 UI 및 포지션 관리        | https://www.toobit.com/                             |
-| Wedom Bit      | 차트·지표 소개 및 이용 안내   | https://www.wedombit.com/                           |
+| WedomBit       | 차트·지표 소개 및 이용 안내   | https://www.wedombit.com/ko/chart                           |
 | WedomView | 차트 화면, 호가·체결 패널 | https://wedomview.com/ |
 | TradingView    | 차트 시각화                   | https://www.tradingview.com/                        |
 | Coinalyze      | 미결제 약정 차트              | https://coinalyze.net/                              |
 | CoinGlass      | 청산 히트맵                   | https://www.coinglass.com/LiquidationHeatMap/BTC    |
 | Alternative.me | 공포·탐욕 지수                | https://alternative.me/crypto/fear-and-greed-index/ |
+
+### 사이트별 연동 구상
+
+아래 내용은 공개 화면을 참고한 개인 프로젝트의 제안 초안이다. 두 사이트와 협업하거나 탑재를 확정한 상태는 아니다.
+
+- [WedomBit](https://www.wedombit.com/ko/chart)에서는 차트·지표 소개 페이지에서 모의 거래를 시작할 수 있는 체험 메뉴를 검토한다. 후속 기능으로 커뮤니티 모의투자 대회와 랭킹을 고려한다.
+- [WedomView](https://wedomview.com/)에서는 차트 옆에 BTCUSDT 모의 주문창을 두고, 하단에서 포지션·미체결 주문·거래 내역을 확인하는 구성을 검토한다. 주문 생성·취소와 조회에는 자체 웹 화면과 같은 REST API를 사용한다.
 
 ## 3. 화면 구성 후보
 
@@ -76,7 +83,7 @@
 ## 6. 기술적 제약 및 검토 사항
 
 - 무료 공개 API를 우선적으로 활용한다.
-- Wedom Bit과 WedomView는 화면 구성 및 지표 레퍼런스로만 활용한다.
+- 첫 웹 버전에서는 WedomBit과 WedomView의 공개 화면만 참고한다. 실제 탑재 전에는 운영자와 계정 인증 방식, 시세·차트 이용 권한, 서버 비용 부담과 유지보수 범위를 협의한다.
 - CoinGlass 청산 히트맵은 무료 API 확보 및 데이터 이용 조건의 제약으로 초기 구현 범위에서 제외한다.
 - 초기에는 CoinGlass 외부 링크를 제공하는 방안을 고려한다.
 - API 호출 제한, 데이터 갱신 주기, 데이터 보존 기간 및 재배포 조건을 확인해야 한다.
