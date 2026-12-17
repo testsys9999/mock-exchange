@@ -1,0 +1,99 @@
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public class Order {
+
+    //1.멤버 변수
+    private Side side;
+    private BigDecimal price;
+    private BigDecimal quantity;
+    private int leverage;
+
+    //---------OrderType 추가----------
+    private OrderType orderType;
+
+
+    //2. 생성자
+    public Order(Side side, BigDecimal price, BigDecimal quantity, int leverage,OrderType orderType){
+
+        //유효성 검증
+        if (side == null){
+            throw new IllegalArgumentException("포지션 방향이 없습니다.");
+        }
+
+        if(price == null || price.compareTo(BigDecimal.ZERO) <= 0){
+            throw new IllegalArgumentException("잘못된 주문 가격입니다.");
+        }
+
+        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0){
+            throw new IllegalArgumentException("잘못된 주문 수량입니다.");
+        }
+
+        if (leverage < 1 || leverage > 100) {
+            throw new IllegalArgumentException("레버리지는 1~100배만 가능합니다.");
+        }
+
+
+        if (orderType == null){
+            throw new IllegalArgumentException("지정가, 시장가중 선택하세요.");
+        }
+
+        this.side = side;
+        this.price = price;
+        this.quantity = quantity;
+        this.leverage = leverage;
+
+        //---------OrderType 추가----------
+        this.orderType = orderType;
+
+    }
+
+    //3.Getter
+    public Side getSide(){
+        return side;
+    }
+    public BigDecimal getPrice(){
+        return price;
+    }
+    public BigDecimal getQuantity(){
+        return quantity;
+    }
+    public int getLeverage(){
+        return leverage;
+    }
+
+    //---------OrderType 추가----------
+    public OrderType getOrderType(){
+        return orderType;
+    }
+
+    public BigDecimal calculateOrderAmount(){
+        BigDecimal amount = price.multiply(quantity);
+        return amount;
+    }
+
+    public BigDecimal calculateRequiredMargin() {
+        BigDecimal orderAmount = calculateOrderAmount();
+        BigDecimal margin = orderAmount.divide(
+                BigDecimal.valueOf(leverage), 8, RoundingMode.HALF_UP
+        );
+        return margin;
+    }
+
+    public BigDecimal calculateFee(){
+        BigDecimal orderAmount = calculateOrderAmount();
+
+        if (orderType == OrderType.LIMIT){
+            return orderAmount.multiply(new BigDecimal("0.0002"));
+        } else {
+            return orderAmount.multiply(new BigDecimal("0.0008"));
+        }
+    }
+
+    public BigDecimal calculateTotalRequiredAmount(){
+        BigDecimal margin = calculateRequiredMargin();
+        BigDecimal fee = calculateFee();
+        return  margin.add(fee);
+    }
+
+}

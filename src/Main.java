@@ -51,5 +51,30 @@ public class Main {
 
         System.out.println("Balance : " + wallet.getBalance());
         System.out.println("ReservedBalance : " + wallet.getReservedBalance());
+
+        Order order = new Order(
+                Side.LONG,
+                new BigDecimal("90000"),
+                new BigDecimal("0.1"),
+                10,
+                OrderType.MARKET
+                );
+
+        System.out.println("order = " + order.getSide());
+        System.out.println("price = " + order.getPrice());
+        System.out.println("quantity = " + order.getQuantity());
+        System.out.println("leverage = " + order.getLeverage());
+
+        System.out.println("OrderAmount = " + order.calculateOrderAmount());
+        System.out.println("RequiredMargin = " + order.calculateRequiredMargin());
+        System.out.println("GetOrderType = " + order.getOrderType());
+        System.out.println("Fee : " + order.calculateFee());
+
+        System.out.println("Require amount : " + order.calculateTotalRequiredAmount());
+
+        // 주문 필요 금액 예약
+        wallet.reserveBalance(order.calculateTotalRequiredAmount());
+        System.out.println("Balance : " + wallet.getBalance());
+        System.out.println("ReservedBalance = " + wallet.getReservedBalance());
     }
 }
