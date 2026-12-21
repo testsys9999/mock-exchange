@@ -56,9 +56,24 @@ ReservedBalance = 907.20000000
 
 [Wallet.java](src/Wallet.java)는 확보 금액의 합계만 관리한다. 다른 주문의 확보 금액이 남아 있을 때 같은 주문을 두 번 취소하는 문제는 주문별 상태 관리 단계에서 검증할 예정이다.
 
+## 지갑 단위 테스트
+
+[WalletTest.java](test/WalletTest.java)에 JUnit 5 테스트 6개를 작성했다. 각 테스트는 새 지갑으로 시작한다. 아래 금액 단위는 USDT다.
+
+| 테스트 | 검증 내용 |
+|---|---|
+| `initialBalanceTest` | 초기 가용 잔고는 1,000이다. |
+| `initialReservedBalanceTest` | 초기 확보 금액은 0이다. |
+| `reserveBalanceTest` | 300을 확보하면 가용 잔고는 700, 확보 금액은 300이다. |
+| `releaseBalanceTest` | 300을 확보하고 100을 반환하면 가용 잔고는 800, 확보 금액은 200이다. |
+| `insufficientBalanceTest` | 1,200을 확보하려 하면 가용 잔고 1,000과 확보 금액 0이 유지된다. |
+| `excessiveReleaseTest` | 300을 확보하고 500을 반환하려 하면 가용 잔고 700과 확보 금액 300이 유지된다. |
+
+IntelliJ IDEA에서 `src`를 Sources Root로, `test`를 Test Sources Root로 지정한다. 모듈에 `org.junit.jupiter:junit-jupiter:5.14.0`을 추가하고 `WalletTest` 클래스 전체를 실행한다. 마지막 두 테스트에서는 거절 메시지가 출력되며, 두 잔고가 그대로인지 검사한다.
+
 ## 개발 계획
 
-1. JUnit으로 주문 계산과 잔고 부족 시 잔고 유지를 검증한다. 지정가 주문별 상태와 확보 금액을 기록하고 중복 취소를 막는다. 이후 체결과 포지션 정산을 구현한다.
+1. 다음으로 `OrderTest`에서 주문 규모, 증거금, 수수료, 총 필요 금액과 레버리지 범위를 검증한다. 지정가 주문별 상태와 확보 금액을 기록하고 중복 취소를 막는다. 이후 체결과 포지션 정산을 구현한다.
 2. MySQL과 Spring Boot REST API를 연결하고 동시 요청과 거래 실패 시 잔고를 검증한다.
 3. Vue 화면에서 게스트가 시세를 보며 주문부터 포지션 종료까지 실행할 수 있게 한다.
 4. Linux와 Docker로 배포하고 로그 확인과 백업 복구를 실습한다.
