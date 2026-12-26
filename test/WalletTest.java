@@ -32,22 +32,6 @@ class WalletTest {
     }
 
     @Test
-    void reserveBalanceTest() {
-
-        // 1. Given - 준비
-        Wallet wallet = new Wallet();
-
-        // 2. When - 실행
-        wallet.reserveBalance(new BigDecimal("300"));
-
-        // 3. Then - 검증
-        assertEquals(new BigDecimal("700"), wallet.getBalance());
-        assertEquals(new BigDecimal("300"), wallet.getReservedBalance());
-
-
-    }
-
-    @Test
     void releaseBalanceTest() {
 
         // 1. Given - 준비
@@ -60,20 +44,6 @@ class WalletTest {
         // 3. Then - 검증
         assertEquals( new BigDecimal("800") , wallet.getBalance());
         assertEquals( new BigDecimal("200"), wallet.getReservedBalance());
-
-
-    }
-
-    @Test
-    void insufficientBalanceTest() {
-
-        // Given
-        Wallet wallet = new Wallet(); // wallet 객체 생성 (1000)
-        wallet.reserveBalance(new BigDecimal("1200")); // 1200 예약
-        BigDecimal expected = new BigDecimal("1000"); // 예상값 1000 입력
-        assertEquals(expected, wallet.getBalance()); // 가용 잔액 비교
-        assertEquals(BigDecimal.ZERO, wallet.getReservedBalance()); // 예약된 잔액 비교
-
 
 
     }
@@ -93,5 +63,43 @@ class WalletTest {
         assertEquals(new BigDecimal("700"), wallet.getBalance()); // 가용 금액 확인
 
     }
+
+    @Test
+    void reserveBalanceTest() {
+        Wallet wallet = new Wallet();
+
+        boolean result = wallet.reserveBalance(new BigDecimal("300"));
+
+        assertTrue(result);
+        assertEquals(new BigDecimal("700"),wallet.getBalance());
+        assertEquals(new BigDecimal("300"),wallet.getReservedBalance());
+
+    }
+
+    @Test
+    void insufficientBalanceTest(){
+        Wallet wallet = new Wallet();
+
+        boolean result = wallet.reserveBalance(new BigDecimal("1200"));
+
+        assertFalse(result);
+        assertEquals(new BigDecimal("1000"),wallet.getBalance());
+        assertEquals(BigDecimal.ZERO, wallet.getReservedBalance());
+
+    }
+
+    @Test
+    void zeroAmountTest(){
+        Wallet wallet = new Wallet();
+
+        boolean result = wallet.reserveBalance(BigDecimal.ZERO);
+
+        assertFalse(result);
+
+        assertEquals(new BigDecimal("1000"), wallet.getBalance());
+        assertEquals(BigDecimal.ZERO, wallet.getReservedBalance());
+
+    }
+
 
 }
