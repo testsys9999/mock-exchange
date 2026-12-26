@@ -86,12 +86,12 @@ public class OrderTest {
     @Test
     void minimumQuantityTest(){
         assertDoesNotThrow(() -> orderOf("90000","0.0001",10));
-        assertThrows(IllegalArgumentException.class, () -> orderOf("90000", "0.000009",10));
+        assertThrows(IllegalArgumentException.class, () -> orderOf("90000", "0.00009",10));
     }
 
     @Test
     void minimumAmountTest() {
-        assertDoesNotThrow(() -> orderOf("90000","0.0001",10));
+        assertDoesNotThrow(() -> orderOf("50000","0.0001",10));
         assertThrows(IllegalArgumentException.class, () -> orderOf("49999","0.0001", 10));
     }
 
