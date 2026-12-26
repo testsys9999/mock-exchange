@@ -33,6 +33,14 @@ public class Order {
             throw new IllegalArgumentException("레버리지는 1~100배만 가능합니다.");
         }
 
+        if (quantity.compareTo(new BigDecimal("0.0001")) < 0 ){
+            throw new IllegalArgumentException("최소 주문 수량은 0.0001 BTC입니다.");
+        }
+
+        if (price.multiply(quantity).compareTo(new BigDecimal("5")) < 0 ){
+            throw new IllegalArgumentException("최소 주문 금액은 5 USDT입니다.");
+        }
+
 
         if (orderType == null){
             throw new IllegalArgumentException("지정가, 시장가중 선택하세요.");
