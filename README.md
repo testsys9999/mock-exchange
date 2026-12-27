@@ -2,13 +2,15 @@
 
 BTCUSDT 무기한 선물 거래를 가상 자산으로 연습하는 개인 프로젝트다. 2026년 12월 2일에 개발을 시작했다.
 
-## 현재 실행할 수 있는 기능
+## 현재 구현된 기능
 
-Java 21 콘솔에서 BTC 수량과 가격을 입력값으로 사용해 주문에 필요한 금액을 계산하고 지갑에 확보한다. 주문별 상태 관리와 체결, 포지션, 재충전, 웹 화면은 아직 구현하지 않았다.
+Java 21 콘솔 환경에서 주문의 유효성을 검사하고 주문 규모, 필요 증거금, 예상 수수료를 계산한다. 지갑은 가용 잔고와 확보 금액을 관리한다. 주문은 `PENDING`, `FILLED`, `CANCELED` 상태를 가지며, 대기 중인 주문만 체결하거나 취소할 수 있다.
+
+현재 주문 취소는 주문 상태만 변경한다. 지갑의 확보 금액은 전체 합계로 관리하므로, 개별 주문과 확보 금액을 연결하거나 취소 시 해당 주문의 금액을 반환하는 기능은 아직 구현하지 않았다. 실제 시세 조회, 체결 처리, 포지션 정산도 아직 구현하지 않았다.
 
 ### 주문 계산과 잔고 확보
 
-[Order.java](src/Order.java)는 방향과 주문 유형이 지정됐는지, 가격과 수량이 양수인지, 레버리지가 1~100배인지 검사한다. 주문 규모는 가격과 수량을 곱한 값이다. 증거금은 주문 규모를 레버리지로 나눈 뒤 소수점 이하 8자리로 반올림한다. 예상 수수료는 주문 규모에 지정가 0.02% 또는 시장가 0.08%를 곱해 계산한다.
+[Order.java](src/Order.java)는 방향과 주문 유형이 지정됐는지, 가격과 수량이 양수인지, 레버리지가 1~100배인지 검사한다. 최소 주문 수량은 0.0001 BTC, 최소 주문 금액은 5 USDT다. 주문 규모는 가격과 수량을 곱한 값이다. 증거금은 주문 규모를 레버리지로 나눈 뒤 소수점 이하 8자리로 반올림한다. 예상 수수료는 주문 규모에 지정가 0.02% 또는 시장가 0.08%를 곱해 계산한다.
 
 아래는 가격 90,000 USDT/BTC, 레버리지 10배, 초기 잔고 1,000 USDT로 각각 계산한 예시다. 수량 외의 금액 단위는 USDT다.
 
@@ -20,6 +22,10 @@ Java 21 콘솔에서 BTC 수량과 가격을 입력값으로 사용해 주문에
 | 시장가 | 0.2 | 1,800 | 14.40 | 1,000 | 0 |
 
 마지막 주문은 1,814.40 USDT가 필요해 지갑이 확보 요청을 거절한다. 시장가 예제도 고정된 입력 가격을 사용하며 실제 시세에 따른 체결이나 수수료 차감은 수행하지 않는다.
+
+### 주문 상태
+
+[OrderStatus.java](src/OrderStatus.java)는 주문 상태를 `PENDING`, `FILLED`, `CANCELED`로 구분한다. [Order.java](src/Order.java)의 `fill()`과 `cancel()`은 주문이 `PENDING`일 때만 상태를 변경한다. 체결되거나 취소된 주문에 다시 체결·취소를 요청하면 `false`를 반환하고 상태를 유지한다.
 
 ### 지갑 단독 실행 예시
 
@@ -40,11 +46,13 @@ Java 21 콘솔에서 BTC 수량과 가격을 입력값으로 사용해 주문에
 JDK 21이 설치된 환경에서 저장소 최상위 폴더로 이동해 실행한다.
 
 ```sh
-javac -encoding UTF-8 -d out src/Wallet.java src/Order.java src/Side.java src/OrderType.java src/Main.java
+javac -encoding UTF-8 -d out src/*.java
 java -cp out Main
 ```
 
-[Main.java](src/Main.java)는 지갑 단독 예시를 실행한 뒤 0.1 BTC 시장가 주문의 필요 금액을 확보한다. 콘솔 마지막 세 줄은 다음과 같다.
+`src/*.java`는 `src` 폴더 안의 모든 Java 소스 파일을 컴파일하므로 새 클래스가 추가되어도 명령어를 수정할 필요가 없다.
+
+[Main.java](src/Main.java)는 지갑 단독 예제를 실행한 뒤 0.1 BTC 시장가 주문의 필요 금액을 확보한다. 마지막 주문 관련 출력은 다음과 같다.
 
 ```text
 Require amount : 907.20000000
@@ -52,13 +60,15 @@ Balance : 92.80000000
 ReservedBalance = 907.20000000
 ```
 
-앞선 지갑 예제에서는 첫 번째 600 USDT 반환이 전액 반환이다. 그 뒤의 700 USDT와 600 USDT 반환 요청은 모두 확보 금액을 초과해 거절된다.
+앞선 지갑 예제에서는 600 USDT를 반환해 확보 금액을 전액 반환한다. 이후 확보 금액을 초과하는 반환 요청은 거절된다.
 
-[Wallet.java](src/Wallet.java)는 확보 금액의 합계만 관리한다. 다른 주문의 확보 금액이 남아 있을 때 같은 주문을 두 번 취소하는 문제는 주문별 상태 관리 단계에서 검증할 예정이다.
+## 단위 테스트
 
-## 지갑 단위 테스트
+JUnit 5를 사용한다. IntelliJ IDEA에서 `src`를 Sources Root로, `test`를 Test Sources Root로 지정하고 모듈에 `org.junit.jupiter:junit-jupiter:5.14.0`을 추가한다.
 
-[WalletTest.java](test/WalletTest.java)에 JUnit 5 테스트 6개를 작성했다. 각 테스트는 새 지갑으로 시작한다. 아래 금액 단위는 USDT다.
+### Wallet 테스트
+
+[WalletTest.java](test/WalletTest.java)에 테스트 7개가 있다. 각 테스트는 새 지갑으로 시작한다. 아래 금액 단위는 USDT다.
 
 | 테스트 | 검증 내용 |
 |---|---|
@@ -68,15 +78,33 @@ ReservedBalance = 907.20000000
 | `releaseBalanceTest` | 300을 확보하고 100을 반환하면 가용 잔고는 800, 확보 금액은 200이다. |
 | `insufficientBalanceTest` | 1,200을 확보하려 하면 가용 잔고 1,000과 확보 금액 0이 유지된다. |
 | `excessiveReleaseTest` | 300을 확보하고 500을 반환하려 하면 가용 잔고 700과 확보 금액 300이 유지된다. |
+| `zeroAmountTest` | 0을 확보하려 하면 거절되고 두 잔고가 그대로 유지된다. |
 
-IntelliJ IDEA에서 `src`를 Sources Root로, `test`를 Test Sources Root로 지정한다. 모듈에 `org.junit.jupiter:junit-jupiter:5.14.0`을 추가하고 `WalletTest` 클래스 전체를 실행한다. 마지막 두 테스트에서는 거절 메시지가 출력되며, 두 잔고가 그대로인지 검사한다.
+### Order 테스트
+
+[OrderTest.java](test/OrderTest.java)에 테스트 9개가 있다.
+
+| 테스트 | 검증 내용 |
+|---|---|
+| `orderAmountTest` | 가격과 수량으로 주문 규모를 계산한다. |
+| `limitFeeTest` | 지정가 주문 수수료를 계산한다. |
+| `calculateRequireMargin` | 레버리지를 적용해 필요 증거금을 계산한다. |
+| `totalRequireAmountTest` | 증거금과 수수료를 합산한다. |
+| `leverageBoundaryTest` | 레버리지 1배와 100배는 허용하고 범위를 벗어나면 거절한다. |
+| `minimumQuantityTest` | 최소 주문 수량을 검사한다. |
+| `minimumAmountTest` | 최소 주문 금액을 검사한다. |
+| `cancelTwiceTest` | 주문을 두 번 취소하면 두 번째 요청은 거절한다. |
+| `cancelFilledOrderTest` | 체결된 주문의 취소 요청은 거절한다. |
+
+IntelliJ IDEA에서 각 테스트 클래스를 실행해 결과를 확인할 수 있다.
 
 ## 개발 계획
 
-1. 다음으로 `OrderTest`에서 주문 규모, 증거금, 수수료, 총 필요 금액과 레버리지 범위를 검증한다. 지정가 주문별 상태와 확보 금액을 기록하고 중복 취소를 막는다. 이후 체결과 포지션 정산을 구현한다.
-2. MySQL과 Spring Boot REST API를 연결하고 동시 요청과 거래 실패 시 잔고를 검증한다.
-3. Vue 화면에서 게스트가 시세를 보며 주문부터 포지션 종료까지 실행할 수 있게 한다.
-4. Linux와 Docker로 배포하고 로그 확인과 백업 복구를 실습한다.
+1. 주문별 확보 금액을 기록하고, 주문 취소 시 해당 주문에 확보한 금액만 반환하도록 지갑과 주문을 연결한다. 중복 취소와 체결된 주문의 취소가 잔고에 영향을 주지 않는지 검증한다.
+2. 체결과 포지션 정산 로직을 구현한다.
+3. MySQL과 Spring Boot REST API를 연결하고 동시 요청과 거래 실패 시 잔고를 검증한다.
+4. Vue 화면에서 게스트가 시세를 보며 주문부터 포지션 종료까지 실행할 수 있게 한다.
+5. Linux와 Docker로 배포하고 로그 확인과 백업 복구를 실습한다.
 
 ## 관련 문서
 
