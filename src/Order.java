@@ -9,23 +9,25 @@ public class Order {
     private BigDecimal quantity;
     private int leverage;
 
-    //---------OrderType 추가----------
+    //---------OrderType 추가 (enum)----------
     private OrderType orderType;
+    //---------OrderStatus 추가 (enum)----------
+    private OrderStatus orderStatus;
 
 
     //2. 생성자
-    public Order(Side side, BigDecimal price, BigDecimal quantity, int leverage,OrderType orderType){
+    public Order(Side side, BigDecimal price, BigDecimal quantity, int leverage, OrderType orderType) {
 
         //유효성 검증
-        if (side == null){
+        if (side == null) {
             throw new IllegalArgumentException("포지션 방향이 없습니다.");
         }
 
-        if(price == null || price.compareTo(BigDecimal.ZERO) <= 0){
+        if (price == null || price.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("잘못된 주문 가격입니다.");
         }
 
-        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0){
+        if (quantity == null || quantity.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("잘못된 주문 수량입니다.");
         }
 
@@ -33,16 +35,15 @@ public class Order {
             throw new IllegalArgumentException("레버리지는 1~100배만 가능합니다.");
         }
 
-        if (quantity.compareTo(new BigDecimal("0.0001")) < 0 ){
+        if (quantity.compareTo(new BigDecimal("0.0001")) < 0) {
             throw new IllegalArgumentException("최소 주문 수량은 0.0001 BTC입니다.");
         }
 
-        if (price.multiply(quantity).compareTo(new BigDecimal("5")) < 0 ){
+        if (price.multiply(quantity).compareTo(new BigDecimal("5")) < 0) {
             throw new IllegalArgumentException("최소 주문 금액은 5 USDT입니다.");
         }
 
-
-        if (orderType == null){
+        if (orderType == null) {
             throw new IllegalArgumentException("지정가, 시장가중 선택하세요.");
         }
 
@@ -51,31 +52,64 @@ public class Order {
         this.quantity = quantity;
         this.leverage = leverage;
 
-        //---------OrderType 추가----------
+        //---------OrderType 추가 (enum)----------
         this.orderType = orderType;
+        // ---------OrderStatus 추가 (enum)----------
+        this.orderStatus = OrderStatus.PENDING;
 
     }
 
     //3.Getter
-    public Side getSide(){
+    public Side getSide() {
         return side;
     }
-    public BigDecimal getPrice(){
+
+    public BigDecimal getPrice() {
         return price;
     }
-    public BigDecimal getQuantity(){
+
+    public BigDecimal getQuantity() {
         return quantity;
     }
-    public int getLeverage(){
+
+    public int getLeverage() {
         return leverage;
     }
 
     //---------OrderType 추가----------
-    public OrderType getOrderType(){
+    public OrderType getOrderType() {
         return orderType;
     }
 
-    public BigDecimal calculateOrderAmount(){
+    //---------OrderStatus 추가----------
+    public OrderStatus getOrderStatus() {
+        return orderStatus;
+    }
+
+    //---------주문 취소----------
+    public boolean cancel() {
+
+        if (orderStatus != OrderStatus.PENDING) {
+            return false;
+        }
+
+        orderStatus = OrderStatus.CANCELED;
+        return true;
+    }
+
+    //---------주문 체결----------
+    public boolean fill() {
+
+        if (orderStatus != OrderStatus.PENDING) {
+            return false;
+        }
+
+        orderStatus = OrderStatus.FILLED;
+        return true;
+
+    }
+
+    public BigDecimal calculateOrderAmount() {
         BigDecimal amount = price.multiply(quantity);
         return amount;
     }
@@ -88,20 +122,20 @@ public class Order {
         return margin;
     }
 
-    public BigDecimal calculateFee(){
+    public BigDecimal calculateFee() {
         BigDecimal orderAmount = calculateOrderAmount();
 
-        if (orderType == OrderType.LIMIT){
+        if (orderType == OrderType.LIMIT) {
             return orderAmount.multiply(new BigDecimal("0.0002"));
         } else {
             return orderAmount.multiply(new BigDecimal("0.0008"));
         }
     }
 
-    public BigDecimal calculateTotalRequiredAmount(){
+    public BigDecimal calculateTotalRequiredAmount() {
         BigDecimal margin = calculateRequiredMargin();
         BigDecimal fee = calculateFee();
-        return  margin.add(fee);
+        return margin.add(fee);
     }
 
 }
