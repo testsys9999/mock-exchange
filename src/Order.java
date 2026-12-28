@@ -14,6 +14,7 @@ public class Order {
     //---------OrderStatus 추가 (enum)----------
     private OrderStatus orderStatus;
 
+    private BigDecimal reservedAmount;
 
     //2. 생성자
     public Order(Side side, BigDecimal price, BigDecimal quantity, int leverage, OrderType orderType) {
@@ -57,6 +58,9 @@ public class Order {
         // ---------OrderStatus 추가 (enum)----------
         this.orderStatus = OrderStatus.PENDING;
 
+        this.reservedAmount = BigDecimal.ZERO;
+
+
     }
 
     //3.Getter
@@ -74,6 +78,10 @@ public class Order {
 
     public int getLeverage() {
         return leverage;
+    }
+
+    public BigDecimal getReservedAmount(){
+        return reservedAmount;
     }
 
     //---------OrderType 추가----------
@@ -116,9 +124,7 @@ public class Order {
 
     public BigDecimal calculateRequiredMargin() {
         BigDecimal orderAmount = calculateOrderAmount();
-        BigDecimal margin = orderAmount.divide(
-                BigDecimal.valueOf(leverage), 8, RoundingMode.HALF_UP
-        );
+        BigDecimal margin = orderAmount.divide(BigDecimal.valueOf(leverage), 8, RoundingMode.HALF_UP);
         return margin;
     }
 
@@ -136,6 +142,24 @@ public class Order {
         BigDecimal margin = calculateRequiredMargin();
         BigDecimal fee = calculateFee();
         return margin.add(fee);
+    }
+
+    public boolean recordReservedAmount(BigDecimal amount){
+        if(orderStatus != OrderStatus.PENDING){
+            return false;
+        }
+
+        if (reservedAmount.compareTo(BigDecimal.ZERO) > 0){
+            return false;
+        }
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0){
+            return false;
+        }
+
+        reservedAmount = amount;
+        return true;
+
     }
 
 }
