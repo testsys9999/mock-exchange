@@ -81,7 +81,34 @@ public class Wallet {
 
     }
 
+    // 체결: 확보해 둔 금액을 사용 처리
+    public boolean useReservedBalance(BigDecimal amount) {
 
+        // 0 이하 금액은 거절
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+
+        // 확보 금액보다 많이 쓰려 하면 거절
+        if (reservedBalance.compareTo(amount) < 0) {
+            return false;
+        }
+
+        reservedBalance = reservedBalance.subtract(amount);
+        return true;
+    }
+
+    // 종료 정산: 돌려받는 금액을 가용 잔고에 더하기
+    public boolean addSettlement (BigDecimal amount){
+
+        // 0 이하 금액은 거절
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+
+        balance = balance.add(amount);
+        return true;
+    }
 
 }
 

@@ -101,4 +101,29 @@ class WalletTest {
 
     }
 
+    @Test
+    void useReservedBalanceTest() {   // 확보 금액 사용 테스트
+        Wallet wallet = new Wallet();
+        wallet.reserveBalance(new BigDecimal("90.18"));
+
+        assertTrue(wallet.useReservedBalance(new BigDecimal("90.18")));
+
+        // 가용 잔고
+        assertEquals(0, new BigDecimal("909.82").compareTo(wallet.getBalance()));
+        // 확보 금액
+        assertEquals(0, new BigDecimal("0").compareTo(wallet.getReservedBalance()));
+    }
+
+    @Test
+    void addSettlementTest(){
+        Wallet wallet = new Wallet();
+        wallet.reserveBalance(new BigDecimal("90.18"));
+        wallet.useReservedBalance(new BigDecimal("90.18")); // 체결까지 끝난 상태
+
+        assertTrue(wallet.addSettlement(new BigDecimal("99.818")));
+
+        // 가용 잔고
+        assertEquals(0, new BigDecimal("1009.638").compareTo(wallet.getBalance()));
+    }
+
 }

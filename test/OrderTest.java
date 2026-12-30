@@ -117,4 +117,63 @@ public class OrderTest {
         assertEquals(OrderStatus.FILLED, order.getOrderStatus());
     }
 
+    @Test
+    void recordTwiceTest() {
+        Order order = orderOf("90000", "0.01", 10);
+
+        boolean first = order.recordReservedAmount(new BigDecimal("300"));
+        boolean second = order.recordReservedAmount(new BigDecimal("500"));
+
+        assertTrue(first);
+        assertFalse(second);
+        assertEquals(0, new BigDecimal("300").compareTo(order.getReservedAmount()));
+    }
+
+    @Test
+    void recordInvalidAmountTest() {
+        Order order = orderOf("90000", "0.01", 10);
+
+        assertFalse(order.recordReservedAmount(null)); // 금액이 없을때
+        assertFalse(order.recordReservedAmount(BigDecimal.ZERO)); // 0원일때
+        assertFalse(order.recordReservedAmount(new BigDecimal("-100"))); // 음수 일때
+        assertEquals(0, new BigDecimal(0).compareTo(order.getReservedAmount()));
+
+    }
+
+    @Test
+    void recordClosedOrderTest() {
+        Order canceled = orderOf("90000", "0.01", 10);
+        Order filled = orderOf("90000", "0.01", 10);
+        canceled.cancel();
+        filled.fill();
+
+        assertFalse(canceled.recordReservedAmount(new BigDecimal("300")));
+        assertFalse(filled.recordReservedAmount(new BigDecimal("300")));
+        assertEquals(0, BigDecimal.ZERO.compareTo(canceled.getReservedAmount()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(filled.getReservedAmount()));
+    }
+
+    @Test
+    void longFillableTest() {   // Long 체결 조건 테스트
+        Order order = orderOf("90000",
+                "0.01",
+                10);   // Long 지정가
+
+        assertFalse(order.isFillable(new BigDecimal("91000")));
+        assertTrue(order.isFillable(new BigDecimal("90000")));
+        assertTrue(order.isFillable(new BigDecimal("89000")));
+    }
+
+    @Test
+    void shortFillableTest() {   // Short 체결 조건 테스트
+        Order order = new Order(Side.SHORT,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                10,
+                OrderType.LIMIT);
+
+        assertFalse(order.isFillable(new BigDecimal("89000")));
+        assertTrue(order.isFillable(new BigDecimal("90000")));
+        assertTrue(order.isFillable(new BigDecimal("91000")));
+    }
 }

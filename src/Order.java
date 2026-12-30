@@ -80,7 +80,7 @@ public class Order {
         return leverage;
     }
 
-    public BigDecimal getReservedAmount(){
+    public BigDecimal getReservedAmount() {
         return reservedAmount;
     }
 
@@ -144,21 +144,37 @@ public class Order {
         return margin.add(fee);
     }
 
-    public boolean recordReservedAmount(BigDecimal amount){
-        if(orderStatus != OrderStatus.PENDING){
+    public boolean recordReservedAmount(BigDecimal amount) {
+        if (orderStatus != OrderStatus.PENDING) {
             return false;
         }
 
-        if (reservedAmount.compareTo(BigDecimal.ZERO) > 0){
+        if (reservedAmount.compareTo(BigDecimal.ZERO) > 0) {
             return false;
         }
 
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0){
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             return false;
         }
 
         reservedAmount = amount;
         return true;
+
+    }
+
+    public boolean isFillable(BigDecimal marketPrice) {
+        // 대기 중인 주문만 체결 가능
+        if (orderStatus != OrderStatus.PENDING) {
+            return false;
+        }
+
+        // Long 시장 가격이 주문 가격이하
+        if (side == Side.LONG) {
+            return marketPrice.compareTo(price) <= 0;
+        }
+
+        // Short 시장 가격이 주문 가격 이상
+        return marketPrice.compareTo(price) >= 0;
 
     }
 

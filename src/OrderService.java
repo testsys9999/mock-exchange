@@ -26,6 +26,9 @@ public class OrderService {
     }
 
     public boolean cancelOrder(Order order, Wallet wallet) {
+        if (order.getReservedAmount().compareTo(BigDecimal.ZERO) <= 0)
+            return false;
+
         // 1. 주문 취소 시도, 실패하면 돌려주지 않고 종료
         boolean canceled = order.cancel();
         if (!canceled) {
@@ -38,5 +41,32 @@ public class OrderService {
         // 3. 지갑에 그 금액만 반환
         return wallet.releaseBalance(amount);
 
+    }
+
+    // 체결: 성공하면 포지션, 실패하면 null 반환
+    public Position fillOrder(Order order, Wallet wallet, BigDecimal marketPrice) {
+
+        // 1. 체결 조건이 아니면 종료
+        if (!order.isFillable(marketPrice)) {
+            return null;
+        }
+
+        // 2. 접수 안 한 주문(확보 금액 0 이하)이면 종료
+        BigDecimal amount = order.getReservedAmount();
+        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+
+        // 3. 확보 금액 사용 처리, 실패하면 종료
+        if (!wallet.useReservedBalance(amount)) {
+            return null;
+        }
+
+        // 4. 주문 상태를 체결로 변경
+        order.fill();
+
+        // 5. 포지션 생성 (진입 가격은 주문 가격)
+        return new Position(order.getSide(), order.getPrice(),
+                order.getQuantity(), order.calculateRequiredMargin());
     }
 }

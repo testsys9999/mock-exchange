@@ -1,0 +1,57 @@
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class PositionTest {
+
+    @Test
+    void longPnlTest() {
+        Position position = new Position(Side.LONG,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                new BigDecimal("90"));
+
+        // 91000에 종료: 이익
+        assertEquals(0, new BigDecimal("10")
+                .compareTo(position.calculatePnl(new BigDecimal("91000"))));
+
+        // 89000에 종료: 손실
+        assertEquals(0, new BigDecimal("-10")
+                .compareTo(position.calculatePnl(new BigDecimal("89000"))));
+    }
+
+    @Test
+    void shortPnlTest(){
+        Position position = new Position(Side.SHORT,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                new BigDecimal("90"));
+
+
+        // 91000에 종료: 손실
+        assertEquals(0, new BigDecimal("-10")
+                .compareTo(position.calculatePnl(new BigDecimal("91000"))));
+
+        // 89000에 종료: 이익
+        assertEquals(0, new BigDecimal("10")
+                .compareTo(position.calculatePnl(new BigDecimal("89000"))));
+    }
+
+    @Test
+    void longSettlementTest() {
+        Position position = new Position(Side.LONG,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                new BigDecimal("90"));
+
+        // 91000에 종료: 증거금 + 이익 - 수수료
+        assertEquals(0, new BigDecimal("99.818")
+                .compareTo(position.calculateSettlement(new BigDecimal("91000"))));
+
+        // 89000에 종료: 증거금 - 손실 - 수수료
+        assertEquals(0, new BigDecimal("79.822")
+                .compareTo(position.calculateSettlement(new BigDecimal("89000"))));
+    }
+}
