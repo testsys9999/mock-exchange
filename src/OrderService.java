@@ -69,4 +69,21 @@ public class OrderService {
         return new Position(order.getSide(), order.getPrice(),
                 order.getQuantity(), order.calculateRequiredMargin());
     }
+
+    public boolean closePosition(Position position, Wallet wallet, BigDecimal exitPrice) {
+
+        // ---------- 1. 이미 종료된 포지션이면 거절 ----------
+        if (position.isClosed()) {
+            return false;
+        }
+        // ---------- 2. 정산금 계산 ----------
+        BigDecimal settlement = position.calculateSettlement(exitPrice);
+        // ---------- 3. 지갑에 입금, 실패하면 종료 ----------
+        if (!wallet.addSettlement(settlement)){
+            return false;
+        }
+        // ---------- 4. 포지션을 종료 상태로 변경 ----------
+        position.close();
+        return true;
+    }
 }

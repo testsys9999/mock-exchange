@@ -8,12 +8,16 @@ public class Position {
     private BigDecimal quantity;
     private BigDecimal margin;
 
+    private boolean closed;
+
     // 생성자
     public Position(Side side, BigDecimal entryPrice, BigDecimal quantity, BigDecimal margin) {
         this.side = side;
         this.entryPrice = entryPrice;
         this.quantity = quantity;
         this.margin = margin;
+
+        this.closed = false;
     }
 
     // 조회 메서드 (getter)
@@ -33,6 +37,22 @@ public class Position {
         return margin;
     }
 
+    // 멤버변수, 생성자 closed 생성 + 포지션 종료
+    public boolean isClosed(){
+        return closed;
+    }
+
+    // ---------- 포지션 종료 ----------
+    public boolean close(){
+        if (closed){
+            return false;
+        }
+
+        closed = true;
+        return true;
+
+    }
+
     // 손익 계산 (수수료 제외)
     public BigDecimal calculatePnl(BigDecimal exitPrice) {
         if (side == Side.LONG) {
@@ -48,4 +68,6 @@ public class Position {
 
         return margin.add(calculatePnl(exitPrice)).subtract(closeFee);
     }
+
+
 }

@@ -91,4 +91,28 @@ public class OrderServiceTest {
         // .compareTo(...)                : 기대 금액과 실제 금액의 크기 비교
         // wallet.getReservedBalance()    : 실제 확보 금액
     }
+
+    @Test
+    void closePositionTest() {
+        // ---------- 준비 ----------
+        Wallet wallet = new Wallet();
+        OrderService service = new OrderService();
+        Order order = new Order(Side.LONG,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                10,
+                OrderType.LIMIT);
+        // ---------- 접수 → 체결 ----------
+        service.placeOrder(order, wallet);
+        Position position = service.fillOrder(order, wallet, new BigDecimal("89000"));
+        // ---------- 91000에 종료 ----------
+        boolean result = service.closePosition(position, wallet, new BigDecimal("91000"));
+        // ---------- 검증 ----------
+        assertTrue(result);       // 종료 성공
+        assertTrue(position.isClosed());       // 종료 상태
+        assertEquals(0, new BigDecimal("1009.638")
+                .compareTo(wallet.getBalance()));   // 최종 가용 잔고
+    }
+
+
 }

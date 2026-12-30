@@ -2,7 +2,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class PositionTest {
 
@@ -23,7 +23,7 @@ public class PositionTest {
     }
 
     @Test
-    void shortPnlTest(){
+    void shortPnlTest() {
         Position position = new Position(Side.SHORT,
                 new BigDecimal("90000"),
                 new BigDecimal("0.01"),
@@ -53,5 +53,21 @@ public class PositionTest {
         // 89000에 종료: 증거금 - 손실 - 수수료
         assertEquals(0, new BigDecimal("79.822")
                 .compareTo(position.calculateSettlement(new BigDecimal("89000"))));
+    }
+
+    @Test
+    void closeTwiceTest() {
+        Position position = new Position(Side.LONG,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                new BigDecimal("90"));
+
+        boolean first = position.close();
+        boolean second = position.close();
+
+        assertTrue(first);
+        assertFalse(second);
+        assertTrue(position.isClosed());
+
     }
 }
