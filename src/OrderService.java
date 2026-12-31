@@ -9,7 +9,6 @@ public class OrderService {
             return false;
         }
 
-
         // 주문에 필요한 총 금액 (증거금 + 수수료)
         BigDecimal amount = order.calculateTotalRequiredAmount();
 
@@ -79,7 +78,7 @@ public class OrderService {
         // ---------- 2. 정산금 계산 ----------
         BigDecimal settlement = position.calculateSettlement(exitPrice);
         // ---------- 3. 지갑에 입금, 실패하면 종료 ----------
-        if (!wallet.addSettlement(settlement)){
+        if (!wallet.addSettlement(settlement)) {
             return false;
         }
         // ---------- 4. 포지션을 종료 상태로 변경 ----------
