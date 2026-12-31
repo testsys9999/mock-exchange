@@ -70,4 +70,22 @@ public class PositionTest {
         assertTrue(position.isClosed());
 
     }
+
+    @Test
+    void liquidationPriceTest() {
+        Position longPosition = new Position(Side.LONG,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                new BigDecimal("90"));
+
+        Position shortPosition = new Position(Side.SHORT,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                new BigDecimal("90"));
+
+        assertEquals(0,new BigDecimal("81000").compareTo(longPosition.calculateLiquidationPrice()));
+        assertEquals(0,new BigDecimal("99000").compareTo(shortPosition.calculateLiquidationPrice()));
+    }
+
+
 }

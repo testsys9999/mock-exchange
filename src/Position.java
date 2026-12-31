@@ -1,4 +1,5 @@
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class Position {
 
@@ -38,13 +39,13 @@ public class Position {
     }
 
     // 멤버변수, 생성자 closed 생성 + 포지션 종료
-    public boolean isClosed(){
+    public boolean isClosed() {
         return closed;
     }
 
     // ---------- 포지션 종료 ----------
-    public boolean close(){
-        if (closed){
+    public boolean close() {
+        if (closed) {
             return false;
         }
 
@@ -62,12 +63,22 @@ public class Position {
     }
 
     // 종료 정산 금액 = 증거금 + 손익 - 종료 수수료 (지정가 0.02%)
-    public BigDecimal calculateSettlement(BigDecimal exitPrice){
+    public BigDecimal calculateSettlement(BigDecimal exitPrice) {
         // 종료 수수료 = 종료 가격 × 수량 × 0.0002
         BigDecimal closeFee = exitPrice.multiply(quantity).multiply(new BigDecimal("0.0002"));
 
         return margin.add(calculatePnl(exitPrice)).subtract(closeFee);
     }
 
+    // ---------- 청산 가격 (증거금 100% 손실) ----------
+    public BigDecimal calculateLiquidationPrice() {
+        // 버틸 수 있는 가격 차이: 90 ÷ 0.01 = 9000
+        BigDecimal gap = margin.divide(quantity, 8, RoundingMode.HALF_UP);
+
+        if (side == Side.LONG) {
+            return entryPrice.subtract(gap);   //
+        }
+        return entryPrice.add(gap);       //
+    }
 
 }
