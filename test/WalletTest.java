@@ -126,4 +126,6 @@ class WalletTest {
         assertEquals(0, new BigDecimal("1009.638").compareTo(wallet.getBalance()));
     }
 
+
+
 }

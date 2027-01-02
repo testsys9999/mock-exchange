@@ -81,4 +81,19 @@ public class Position {
         return entryPrice.add(gap);       //
     }
 
+    // ---------- 청산 판단 ----------
+    public boolean isLiquidatable(BigDecimal markPrice) {
+
+        // 1. 이미 종료된 포지션은 청산 대상이 아님
+        if (isClosed()) {
+            return false;
+        }
+
+        // 2. 남은 금액 = 증거금 + 손익
+        BigDecimal remaining = margin.add(calculatePnl(markPrice));
+
+        // 3. 남은 금액이 0 이하면 청산 대상
+        return remaining.compareTo(BigDecimal.ZERO) <= 0;
+    }
+
 }

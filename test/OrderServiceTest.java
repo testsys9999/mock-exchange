@@ -114,5 +114,33 @@ public class OrderServiceTest {
                 .compareTo(wallet.getBalance()));   // 최종 가용 잔고
     }
 
+    @Test
+    void liquidatePositionTest() {
+        // ---------- 준비: 접수 → 체결 ----------
+        Wallet wallet = new Wallet();
+        OrderService service = new OrderService();
+        Order order = new Order(Side.LONG,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                10,
+                OrderType.LIMIT);
+
+        service.placeOrder(order, wallet);
+        Position position = service.fillOrder(order, wallet, new BigDecimal("89000"));
+
+        // ---------- 청산 가격 전: 거절, 포지션 유지 ----------
+        assertFalse(service.liquidatePosition(position, new BigDecimal("81001")));
+        assertFalse(position.isClosed());
+
+        // ---------- 청산 가격 도달: 성공, 포지션 종료 ----------
+        assertTrue(service.liquidatePosition(position, new BigDecimal("81000")));
+        assertTrue(position.isClosed());
+
+        // ---------- 돌려받는 돈 0: 잔고는 체결 직후 그대로 ----------
+        assertEquals(0, new BigDecimal("909.82").compareTo(wallet.getBalance()));
+
+        // ---------- 청산 후에는 일반 종료도 거절 ----------
+        assertFalse(service.closePosition(position, wallet, new BigDecimal("91000")));
+    }
 
 }

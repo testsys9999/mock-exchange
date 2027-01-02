@@ -83,9 +83,34 @@ public class PositionTest {
                 new BigDecimal("0.01"),
                 new BigDecimal("90"));
 
-        assertEquals(0,new BigDecimal("81000").compareTo(longPosition.calculateLiquidationPrice()));
-        assertEquals(0,new BigDecimal("99000").compareTo(shortPosition.calculateLiquidationPrice()));
+        assertEquals(0, new BigDecimal("81000").compareTo(longPosition.calculateLiquidationPrice()));
+        assertEquals(0, new BigDecimal("99000").compareTo(shortPosition.calculateLiquidationPrice()));
     }
 
+    @Test
+    void isLiquidatableTest() {
+        // ---------- 준비: 청산 가격 Long 81000, Short 99000 ----------
+        Position longPosition = new Position(Side.LONG,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                new BigDecimal("90"));
+
+        Position shortPosition = new Position(Side.SHORT,
+                new BigDecimal("90000"),
+                new BigDecimal("0.01"),
+                new BigDecimal("90"));
+
+        // ---------- Long: 청산 직전과 청산 가격 ----------
+        assertFalse(longPosition.isLiquidatable(new BigDecimal("81001")));
+        assertTrue(longPosition.isLiquidatable(new BigDecimal("81000")));
+
+        // ---------- Short: 청산 직전과 청산 가격 ----------
+        assertFalse(shortPosition.isLiquidatable(new BigDecimal("98999")));
+        assertTrue(shortPosition.isLiquidatable(new BigDecimal("99000")));
+
+        // ---------- 종료된 포지션은 청산 대상이 아님 ----------
+        longPosition.close();
+        assertFalse(longPosition.isLiquidatable(new BigDecimal("81000")));
+    }
 
 }

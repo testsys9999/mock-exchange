@@ -85,4 +85,18 @@ public class OrderService {
         position.close();
         return true;
     }
+
+    // ---------- 강제 청산: 돌려받는 돈 0, 포지션 종료 ----------
+    public boolean liquidatePosition(Position position, BigDecimal markPrice) {
+
+        // 1. 청산 대상이 아니면 거절
+        if (!position.isLiquidatable(markPrice)) {
+            return false;
+        }
+
+        // 2. 포지션 종료 (성공하면 true)
+        return position.close();
+    }
+
+
 }
